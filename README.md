@@ -1,20 +1,19 @@
-# Abhishekthakur7 Tap
+# Homebrew tap
 
-## How do I install packages?
+## First Mate
 
-`brew install abhishekthakur7/tap/<package>`
+[First Mate](https://abhishekthakur7.github.io/firstmate/) is a system monitor for macOS that counts by app, not by process. It needs macOS 26 and Apple silicon.
 
-You can also run `brew tap abhishekthakur7/tap` and then install by name.
-If a formula and a cask share a name, use `brew install --cask` to select the cask.
-
-Or, in a `brew bundle` `Brewfile`:
-
-```ruby
-tap "abhishekthakur7/tap"
-brew "<formula>"
-cask "<cask>"
+```sh
+brew install --cask abhishekthakur7/tap/first-mate
 ```
 
-## Documentation
+First Mate is not notarised by Apple yet, so macOS blocks it the first time. Open **System Settings**, go to **Privacy & Security** and choose **Open Anyway**.
 
-`brew help`, `man brew` or check [Homebrew's documentation](https://docs.brew.sh).
+```sh
+brew upgrade --cask first-mate          # update
+brew uninstall --cask first-mate        # remove the app
+brew uninstall --cask --zap first-mate  # remove its history and settings too
+```
+
+Each release of First Mate updates the cask by itself.
