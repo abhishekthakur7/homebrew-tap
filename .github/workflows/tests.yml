@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: [test/upgrade]
   pull_request:
 
 permissions:
@@ -18,10 +18,22 @@ jobs:
       # Also puts this commit in place as the tap.
       - uses: Homebrew/actions/setup-homebrew@main
 
-      - name: Install
+      - name: Upgrade
         run: |
+          cd "$(brew --repository abhishekthakur7/tap)"
+          cp Casks/first-mate.rb /tmp/new.rb
+          sed -i '' -E 's/^  version ".*"/  version "0.2.0"/; s/^  sha256 ".*"/  sha256 "c9dbb4c68f0951a9585e10aa0dc3458a32281b2e2bcd1fd870d2958c52c8a093"/' Casks/first-mate.rb
           brew install --cask "$CASK"
-          codesign --verify --deep --strict "/Applications/First Mate.app"
+          app="/Applications/First Mate.app"
+          defaults read "$app/Contents/Info" CFBundleShortVersionString
+          xattr -d com.apple.quarantine "$app" || true
+          open "$app"; sleep 5; pgrep -l "First Mate"
+          cp /tmp/new.rb Casks/first-mate.rb
+          brew upgrade --cask "$CASK"
+          defaults read "$app/Contents/Info" CFBundleShortVersionString
+          xattr -l "$app"; codesign --verify --deep --strict "$app"
+          ls -d ~/Library/"Application Support/First Mate" || true
+          open "$app" || true; sleep 5; pgrep -l "First Mate" || echo "not running after upgrade"
 
       - name: Audit
         run: brew audit --cask --strict --online "$CASK"
@@ -30,3 +42,5 @@ jobs:
         run: |
           brew uninstall --cask --zap "$CASK"
           test ! -e "/Applications/First Mate.app"
+          ls -d ~/Library/"Application Support/First Mate" || echo "history removed"
+          pgrep -l "First Mate" || echo "not running"
