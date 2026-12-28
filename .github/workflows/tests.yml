@@ -11,6 +11,7 @@ permissions:
 jobs:
   install:
     runs-on: macos-26
+    timeout-minutes: 8
     env:
       CASK: abhishekthakur7/tap/first-mate
       HOMEBREW_NO_AUTO_UPDATE: 1
@@ -29,11 +30,21 @@ jobs:
           xattr -d com.apple.quarantine "$app" || true
           open "$app"; sleep 5; pgrep -l "First Mate"
           cp /tmp/new.rb Casks/first-mate.rb
-          brew upgrade --cask "$CASK"
-          defaults read "$app/Contents/Info" CFBundleShortVersionString
-          xattr -l "$app"; codesign --verify --deep --strict "$app"
-          ls -d ~/Library/"Application Support/First Mate" || true
-          open "$app" || true; sleep 5; pgrep -l "First Mate" || echo "not running after upgrade"
+          history=~/Library/"Application Support/First Mate/History.sqlite"
+          ls -l "$history"
+          brew upgrade --cask "$CASK" & upgrade=$!
+          sleep 45
+          echo "== still upgrading?"; kill -0 $upgrade && echo yes || echo no
+          echo "== waiting processes"; ps -axo pid,etime,command | grep -E "/usr/bin/open|open -|CoreServicesUIAgent|First Mate" | grep -v grep || true
+          echo "== gatekeeper"; log show --last 1m --style compact --predicate 'process == "syspolicyd" OR process == "CoreServicesUIAgent"' | grep -i -E "first.?mate|prompt|reject|denied" | tail -15 || true
+          echo "== installed"; defaults read "$app/Contents/Info" CFBundleShortVersionString
+          xattr -l "$app"; codesign --verify --deep --strict "$app" && echo signature ok
+          ls -l "$history"
+          echo "== dismiss"; killall CoreServicesUIAgent || true; sleep 5
+          kill -0 $upgrade && echo "still waiting" || echo "upgrade ended"
+          pkill -x open || true
+          echo "== after Open Anyway"; xattr -d com.apple.quarantine "$app" || true
+          open "$app"; sleep 5; pgrep -l "First Mate"; ls -l "$history"
 
       - name: Audit
         run: brew audit --cask --strict --online "$CASK"
