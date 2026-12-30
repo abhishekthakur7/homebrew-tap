@@ -1,6 +1,6 @@
 cask "first-mate" do
-  version "0.3.0"
-  sha256 "80cdd1d2c2f5ec568246bb348a49ca72925a31064b29a58f219be0ca3e1d39df"
+  version "0.3.1"
+  sha256 "cfa695242a0588460a0424abf9b144d5f8ce7ec9856bb3b4c1bac5d057c66e53"
 
   url "https://github.com/abhishekthakur7/firstmate/releases/download/v#{version}/firstmate-#{version}.dmg"
   name "First Mate"
