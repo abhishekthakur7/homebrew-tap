@@ -1,6 +1,6 @@
 cask "markleaf" do
-  version "0.1.1"
-  sha256 "3af54c0de26f85b2d251d45fd8d3c143903aafc3bdd754cba3994206db561292"
+  version "0.1.2"
+  sha256 "105fce735fb88e60200d932e03663db0dd27e55fed5be5aa644a4dc04f404a7f"
 
   url "https://github.com/abhishekthakur7/markleaf/releases/download/v#{version}/markleaf-#{version}.dmg"
   name "MarkLeaf"
